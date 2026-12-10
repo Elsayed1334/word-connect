@@ -121,7 +121,7 @@ document.querySelectorAll('.tab').forEach(function(t){
 });
 el('shareBtn').onclick=function(){
   var u=location.href,b=this;
-  if(navigator.share){ navigator.share({title:'وصل الكلمة',url:u}).catch(function(){}); }
+  if(navigator.share){ navigator.share({title:'تحدي الحروف',url:u}).catch(function(){}); }
   else { navigator.clipboard.writeText(u); b.textContent='اتنسخ اللينك ✓'; setTimeout(function(){b.textContent='مشاركة اللعبة'},1800); }
 };
 document.querySelectorAll('.cp').forEach(function(b){ b.onclick=function(){ navigator.clipboard.writeText(b.dataset.v); b.textContent='تم ✓'; setTimeout(function(){b.textContent='نسخ'},1500); } });
