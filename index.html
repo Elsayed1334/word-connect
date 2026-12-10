@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>وصل الكلمة</title>
+<meta name="description" content="لعبة كلمات عربية: دوّر على الكلمات المخفية في شبكة الحروف. مجانية بدون إعلانات.">
+<meta name="theme-color" content="#1b1440">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">🔤</div><div><div class="brand-name">وصل الكلمة</div><div class="brand-sub">دوّر على الكلمات المخفية</div></div></div>
+  <div class="hud"><div class="stat"><b id="lvl">1</b><span>مستوى</span></div><div class="stat"><b id="pts">0</b><span>نقطة</span></div></div>
+</header>
+
+<main>
+  <section class="view active" id="view-game">
+    <div class="wordbar" id="wordbar"></div>
+    <div class="built"><span id="built"></span></div>
+    <div class="boardwrap"><div class="board" id="board"></div></div>
+    <div class="actions">
+      <button class="btn ghost" id="clearBtn">مسح</button>
+      <button class="btn hint" id="hintBtn">💡 تلميح (<span id="hints">3</span>)</button>
+      <button class="btn ghost" id="undoBtn">رجوع</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <section class="view" id="view-support">
+    <div class="card">
+      <p class="sup-p">اللعبة <b>مجانية</b> بالكامل، بلا إعلانات ولا اشتراكات.</p>
+      <div class="sup-ways"><div>١) شارك اللعبة مع أصحابك</div><div>٢) للقادرين: دعم تطوعي على الحساب التالي</div></div>
+      <div class="bank">
+        <div class="row"><div><div class="lbl">اسم المستفيد</div><div class="val">السيد ابراهيم السيد اسماعيل</div></div></div>
+        <div class="row"><div><div class="lbl">البنك</div><div class="val">مصرف الراجحي</div></div></div>
+        <div class="row"><div><div class="lbl">رقم الحساب</div><div class="val" dir="ltr">077010010006080450838</div></div><button class="cp" data-v="077010010006080450838">نسخ</button></div>
+        <div class="row"><div><div class="lbl">الآيبان (IBAN)</div><div class="val" dir="ltr">SA62 8000 0856 6080 1045 0838</div></div><button class="cp" data-v="SA62 8000 0856 6080 1045 0838">نسخ</button></div>
+      </div>
+      <button class="btn share" id="shareBtn">مشاركة اللعبة</button>
+    </div>
+  </section>
+</main>
+
+<div class="win" id="win"><div class="wbox">
+  <div class="wemoji">🎉</div>
+  <div class="wt" id="wt">خلصت المستوى!</div>
+  <div class="ws" id="ws"></div>
+  <button class="btn" id="nextLvl">المستوى اللي بعده ⬅</button>
+</div></div>
+
+<nav class="tabs">
+  <button class="tab active" data-v="game">اللعبة</button>
+  <button class="tab" data-v="support">دعم اللعبة</button>
+</nav>
+
+<script src="levels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
