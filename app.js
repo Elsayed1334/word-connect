@@ -125,6 +125,12 @@ el('shareBtn').onclick=function(){
   else { navigator.clipboard.writeText(u); b.textContent='اتنسخ اللينك ✓'; setTimeout(function(){b.textContent='مشاركة اللعبة'},1800); }
 };
 document.querySelectorAll('.cp').forEach(function(b){ b.onclick=function(){ navigator.clipboard.writeText(b.dataset.v); b.textContent='تم ✓'; setTimeout(function(){b.textContent='نسخ'},1500); } });
+/* عدّاد الزوار (محلي) */
+try{
+  var vk='wk_visits', vn=parseInt(localStorage.getItem(vk)||'0',10)+1;
+  localStorage.setItem(vk,String(vn));
+  var vEl=el('statVisits'); if(vEl) vEl.textContent=vn.toLocaleString('en-US');
+}catch(e){}
 render();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }
 })();

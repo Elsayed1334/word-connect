@@ -7,8 +7,8 @@ body{background:linear-gradient(180deg,#1b1440,#0d0a22 70%);color:var(--txt);fon
 .logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,var(--gold),#e0a93b)}
 .brand-name{font-weight:800;font-size:19px;color:var(--gold)}
 .brand-sub{font-size:11px;color:var(--muted)}
-.hud{display:flex;gap:16px;text-align:center}
-.stat b{display:block;font-size:17px;color:var(--gold)}
+.hud{display:flex;gap:11px;text-align:center}
+.stat b{display:block;font-size:16px;color:var(--gold)}
 .stat span{font-size:11px;color:var(--muted)}
 main{max-width:640px;margin:0 auto;padding:14px}
 .view{display:none}.view.active{display:block}
@@ -45,4 +45,4 @@ main{max-width:640px;margin:0 auto;padding:14px}
 .wemoji{font-size:52px}
 .wt{font-size:20px;font-weight:800;color:var(--gold);margin:6px 0}
 .ws{font-size:14px;color:var(--muted);margin-bottom:16px}
-@media (max-width:380px){.cell{font-size:18px;border-radius:10px}.board{gap:5px}}
+@media (max-width:380px){.cell{font-size:18px;border-radius:10px}.board{gap:5px}.hud{gap:8px}.stat b{font-size:14px}.stat span{font-size:10px}}
