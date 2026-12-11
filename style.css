@@ -17,8 +17,8 @@ main{max-width:640px;margin:0 auto;padding:14px}
 .wchip.found{background:#14503c;border-color:var(--ok);color:#bff5e2;text-decoration:line-through}
 .built{height:46px;display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--gold);letter-spacing:2px;min-height:46px}
 .boardwrap{display:grid;place-items:center}
-.board{display:grid;gap:6px;width:100%;max-width:420px}
-.cell{aspect-ratio:1;display:grid;place-items:center;background:#241c57;border:1px solid var(--line);border-radius:12px;font-size:22px;font-weight:800;color:var(--txt);cursor:pointer;user-select:none;transition:.1s}
+.board{display:grid;gap:6px;width:100%;max-width:420px;font-size:22px}
+.cell{aspect-ratio:1;min-width:0;display:grid;place-items:center;background:#241c57;border:1px solid var(--line);border-radius:12px;font-size:inherit;font-weight:800;color:var(--txt);cursor:pointer;user-select:none;transition:.1s}
 .cell.sel{background:linear-gradient(135deg,var(--gold),#e0a93b);color:#221a00;transform:scale(.96)}
 .cell.hint{box-shadow:0 0 0 3px var(--gold) inset;animation:pulse 1s ease-in-out 3}
 .cell.found{background:#14503c;border-color:var(--ok);color:#bff5e2}
@@ -45,4 +45,4 @@ main{max-width:640px;margin:0 auto;padding:14px}
 .wemoji{font-size:52px}
 .wt{font-size:20px;font-weight:800;color:var(--gold);margin:6px 0}
 .ws{font-size:14px;color:var(--muted);margin-bottom:16px}
-@media (max-width:380px){.cell{font-size:18px;border-radius:10px}.board{gap:5px}.hud{gap:8px}.stat b{font-size:14px}.stat span{font-size:10px}}
+@media (max-width:380px){.board{font-size:18px}.cell{border-radius:10px}.board{gap:5px}.hud{gap:8px}.stat b{font-size:14px}.stat span{font-size:10px}}

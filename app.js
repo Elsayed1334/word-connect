@@ -19,7 +19,8 @@ function render(){
     wb.appendChild(d);
   });
   var b=el('board');
-  b.style.gridTemplateColumns='repeat('+L.size+',1fr)';
+  b.style.gridTemplateColumns='repeat('+L.size+', minmax(0,1fr))';
+  b.style.fontSize = L.size>=12 ? '13px' : L.size>=10 ? '16px' : '22px';
   b.innerHTML='';
   for(var r=0;r<L.size;r++){
     for(var c=0;c<L.size;c++){
