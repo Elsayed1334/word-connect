@@ -293,9 +293,30 @@ function settingsScreen() {
 var ROOM = { code: '', host: false, poll: null, last: '', started: false };
 function roomScreen() {
   show('room');
-  if (!Net.tok()) { roomRegister(); return }
-  el('roomName').textContent = localStorage.getItem('kalima_name') || 'لاعب';
-  el('roomLobby').innerHTML = '';
+  el('roomName').textContent = localStorage.getItem('kalima_name') || '';
+  el('roomLobby').hidden = true;
+  var entry = el('roomEntry'); entry.hidden = false;
+  if (!Net.tok()) {
+    entry.innerHTML = '<div class="card"><h3>اسمك في الغرفة</h3>' +
+      '<p class="msg">الاسم بيظهر لأعضاء الغرفة بس. مفيش إيميل ولا رقم.</p>' +
+      '<input id="roomNameInput" class="inp" maxlength="20" placeholder="اكتب اسمك">' +
+      '<button class="btn" id="btnRoomReg">تسجيل ودخول</button></div>';
+    el('btnRoomReg').onclick = function () {
+      var n = (el('roomNameInput').value || '').trim();
+      if (n.length < 2) return toast('اكتب اسم حرفين على الأقل');
+      Net.register(n).then(function (r) {
+        if (r && r.ok) { localStorage.setItem('kalima_name', r.name || n); toast('تم ✓'); roomScreen() }
+        else toast('مش قادر أسجل — جرّب تاني');
+      }).catch(function () { toast('مفيش نت') });
+    };
+    return;
+  }
+  entry.innerHTML = '<div class="card"><h3>اعمل غرفة</h3>' +
+    '<p class="msg">٣ لـ٨ لاعبين على نفس الشبكة، والترتيب بيتحدّث لحظيًا.</p>' +
+    '<button class="btn" id="btnRoomCreate">إنشاء غرفة 🎮</button>' +
+    '<div class="joinrow"><input id="roomCodeInput" class="inp" maxlength="6" placeholder="كود الغرفة" dir="ltr"><button class="btn ghost" id="btnRoomJoin">دخول</button></div></div>';
+  el('btnRoomCreate').onclick = roomCreate;
+  el('btnRoomJoin').onclick = roomJoin;
 }
 function roomRegister() {
   var n = prompt('اكتب اسمك في الغرفة (مرة واحدة)');
@@ -374,8 +395,6 @@ function boot() {
   el('btnBadges').onclick = badgesScreen;
   el('btnSettings').onclick = settingsScreen;
   var rb = el('btnRoom'); if (rb) rb.onclick = roomScreen;
-  var rc = el('btnRoomCreate'); if (rc) rc.onclick = roomCreate;
-  var rj = el('btnRoomJoin'); if (rj) rj.onclick = roomJoin;
   var rbk = el('back-room'); if (rbk) rbk.onclick = function () { clearInterval(ROOM.poll); home() };
   el('btnFriend').onclick = function () {
     var c = prompt('اكتب كود صاحبك (أو اعمله هو وابعتهولك)');
