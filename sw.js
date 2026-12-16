@@ -1,10 +1,11 @@
-var C='wk-v8';
-self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','./index.html','./style.css'])}).catch(function(){}))});
+var C='wk-v10';
+var F=['./','./index.html','./style.css','./app.js','./words.js','./gen.js','./levels.js','./manifest.json','./icon.png'];
+self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).catch(function(){}))});
 self.addEventListener('activate',function(e){e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))})]))});
 self.addEventListener('fetch',function(e){
-  var u=e.request.url;
-  if(u.indexOf('fonts.googleapis')>-1||u.indexOf('fonts.gstatic')>-1) return;
-  var net=/\.(js|json|css)(\?|$)/.test(u)||e.request.mode==='navigate'||/\.html(\?|$)/.test(u);
-  if(net){ e.respondWith(fetch(e.request).then(function(r){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp)});return r}).catch(function(){return caches.match(e.request)})); return; }
-  e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request)}));
+  if(e.request.method!=='GET') return;
+  var u=new URL(e.request.url);
+  if(u.origin!==location.origin) return;
+  e.respondWith(fetch(e.request).then(function(r){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp)});return r})
+    .catch(function(){return caches.match(e.request).then(function(r){return r||caches.match(u.pathname)})}));
 });

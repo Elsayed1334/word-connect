@@ -1,44 +1,110 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
+<!doctype html><html lang="ar" dir="rtl"><head>
 <meta property="og:image" content="https://elsayed1334.github.io/ads/og/kalima.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:url" content="https://kalima.itqan-ifrs.com/">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://kalima.itqan-ifrs.com/"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://elsayed1334.github.io/ads/og/kalima.png">
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>تحدي الحروف — لعبة كلمات عربية</title>
-<meta name="description" content="تحدي الحروف: لعبة كلمات عربية، دوّر على الكلمات المخفية في شبكة الحروف. مجانية بدون إعلانات.">
-<meta name="theme-color" content="#1b1440">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="تحدي الحروف: لعبة كلمات عربية — دوّر على الكلمات المخفية في ٥ تصنيفات (دين، حيوانات، مدن، محاسبة، أسماء) مع معاني الكلمات. مجانية بدون إعلانات.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=10">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
-</head>
-<body>
+<title>تحدي الحروف — دوّر على الكلمات المخفية</title>
+</head><body>
 <header class="top">
   <div class="brand"><div class="logo">🔤</div><div><div class="brand-name">تحدي الحروف</div><div class="brand-sub">دوّر على الكلمات المخفية</div></div></div>
-  <div class="hud"><div class="stat"><b id="lvl">1</b><span>مستوى</span></div><div class="stat"><b id="pts">0</b><span>نقطة</span></div></div>
+  <div class="hud"><div class="stat"><b id="homeLvl">1</b><span>مرحلة</span></div><div class="stat"><b id="homePts">0</b><span>نقطة</span></div></div>
 </header>
 
 <main>
-  <section class="view active" id="view-game">
+  <!-- الرئيسية -->
+  <section class="scr" id="scr-home">
+    <div class="streakline">🔥 سلسلتك: <b id="homeStreak">0</b> يوم · <span id="homeHint"></span></div>
+    <div class="catgrid" id="catGrid"></div>
+    <div class="quickrow">
+      <button class="qbtn" id="btnMinute"><span>⏱️</span>تحدي الدقيقة</button>
+      <button class="qbtn" id="btnFriend"><span>🤝</span>تحدي صديق</button>
+      <button class="qbtn" id="btnShareCode"><span>🔗</span>اعمل كود</button>
+      <button class="qbtn" id="btnStats"><span>📊</span>إحصائياتي</button>
+      <button class="qbtn" id="btnBadges"><span>🎖️</span>الشارات</button>
+      <button class="qbtn" id="btnSettings"><span>⚙️</span>إعدادات</button>
+    </div>
+  </section>
+
+  <!-- اللعب -->
+  <section class="scr" id="scr-game" hidden>
+    <div class="gamebar">
+      <button class="back" id="gameBack">→</button>
+      <span class="pill" id="gCat"></span>
+      <span class="pill light" id="gLvl"></span>
+      <span class="pill gold" id="gPts">0</span>
+      <span class="pill" id="timer">00:00</span>
+    </div>
     <div class="wordbar" id="wordbar"></div>
     <div class="built"><span id="built"></span></div>
     <div class="boardwrap"><div class="board" id="board"></div></div>
     <div class="actions">
       <button class="btn ghost" id="clearBtn">مسح</button>
-      <button class="btn hint" id="hintBtn">💡 تلميح (<span id="hints">3</span>)</button>
+      <button class="btn hint" id="hintBtn">💡 تلميح (<span id="gHints">3</span>)</button>
+      <button class="btn ghost" id="revealBtn">🔎 كشف حرف (−15)</button>
       <button class="btn ghost" id="undoBtn">رجوع</button>
     </div>
     <p class="msg" id="msg"></p>
   </section>
 
-  <section class="view" id="view-support">
+  <!-- النتيجة -->
+  <section class="scr" id="scr-result" hidden>
+    <div class="card center">
+      <div class="bigemoji" id="resIcon">🎉</div>
+      <h2 id="resTitle"></h2>
+      <div class="starsline" id="resStars"></div>
+      <p class="msg" id="resSub"></p>
+      <div class="gained" id="resBadges"></div>
+      <div class="rowbtns">
+        <button class="btn" id="resAgain">العب تاني 🔄</button>
+        <button class="btn hint" id="resNext">المرحلة اللي بعدها ⬅</button>
+      </div>
+      <div class="rowbtns">
+        <button class="btn share" id="resShare">📲 شارك نتيجتك</button>
+        <button class="btn ghost" id="resHome">الرئيسية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- الإحصائيات -->
+  <section class="scr" id="scr-stats" hidden>
+    <div class="gamebar"><button class="back" id="back-stats">→</button><span class="pill">إحصائياتي</span></div>
+    <div class="statgrid">
+      <div class="statbox"><b id="stPts">0</b><span>نقطة</span></div>
+      <div class="statbox"><b id="stWords">0</b><span>كلمة</span></div>
+      <div class="statbox"><b id="stLvls">0</b><span>مرحلة</span></div>
+      <div class="statbox"><b id="stStreak">0</b><span>سلسلة أيام</span></div>
+      <div class="statbox"><b id="stBest">0</b><span>أفضل دقيقة</span></div>
+      <div class="statbox"><b id="stAcc">0%</b><span>دقة</span></div>
+    </div>
+    <div class="card"><h3>بالتصنيف</h3><ul class="plain" id="stCats"></ul></div>
+  </section>
+
+  <!-- الشارات -->
+  <section class="scr" id="scr-badges" hidden>
+    <div class="gamebar"><button class="back" id="back-badges">→</button><span class="pill">الشارات</span></div>
+    <div class="bgrid" id="bgList"></div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section class="scr" id="scr-settings" hidden>
+    <div class="gamebar"><button class="back" id="back-settings">→</button><span class="pill">إعدادات</span></div>
+    <div class="card">
+      <div class="setrow"><span>الصوت</span><button class="btn ghost" id="setSound">🔊</button></div>
+      <div class="setrow"><span>حجم الخط</span><button class="btn ghost" id="setBig">🔡</button></div>
+      <div class="setrow"><span>تصفير التقدّم</span><button class="btn ghost danger" id="setReset">مسح</button></div>
+    </div>
+  </section>
+
+  <!-- الدعم -->
+  <section class="scr" id="scr-support" hidden>
     <div class="card">
       <p class="sup-p">اللعبة <b>مجانية</b> بالكامل، بلا إعلانات ولا اشتراكات.</p>
       <div class="sup-ways"><div>١) شارك اللعبة مع أصحابك</div><div>٢) للقادرين: دعم تطوعي على الحساب التالي</div></div>
@@ -53,20 +119,30 @@
   </section>
 </main>
 
-<div class="win" id="win"><div class="wbox">
-  <div class="wemoji">🎉</div>
-  <div class="wt" id="wt">خلصت المستوى!</div>
-  <div class="ws" id="ws"></div>
-  <button class="btn" id="nextLvl">المستوى اللي بعده ⬅</button>
-</div></div>
+<div class="toast" id="toast"></div>
 
 <nav class="tabs">
-  <button class="tab active" data-v="game">اللعبة</button>
+  <button class="tab active" data-v="home">اللعبة</button>
   <button class="tab" data-v="support">دعم اللعبة</button>
 </nav>
 
-<script src="levels.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="words.js?v=10"></script>
+<script src="gen.js?v=10"></script>
+<script src="app.js?v=10"></script>
+<script>
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});t.classList.add('active');
+  var v=t.dataset.v;
+  document.querySelectorAll('.scr').forEach(function(s){s.hidden=true});
+  document.getElementById('scr-'+v).hidden=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+}});
+document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.dataset.v);b.textContent='تم ✓';setTimeout(function(){b.textContent='نسخ'},1500)}});
+document.getElementById('shareBtn').onclick=function(){
+  var u=location.origin+location.pathname;
+  if(navigator.share){navigator.share({title:'تحدي الحروف',url:u}).catch(function(){})}
+  else{navigator.clipboard.writeText(u);this.textContent='اتنسخ ✓';var b=this;setTimeout(function(){b.textContent='مشاركة اللعبة'},1600)}
+};
+</script>
 <div id="netFoot" dir="rtl" style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 10px;margin:18px 10px 76px;background:#101c31;color:#e8d9a0;border-radius:12px;font-size:13px;line-height:1.7;text-align:center"><a href="https://elsayed1334.github.io/hikayat-net/" style="color:#c9a227;text-decoration:none;font-weight:800;white-space:nowrap">شبكة الحكايات</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/riwaq/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">رواق</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/mamlakat-alhawadit/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">مملكة الحواديت</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/tarikh-yarwi/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">التاريخ يروي</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/eqtbas/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">اقتباس</a><span style="color:#c9a22788">·</span><span style="color:#c9a227;font-weight:800;white-space:nowrap">تحدي الحروف</span><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/jawab-game/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">جاوب لو تقدر</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/talween/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">ألواني</a></div>
-</body>
-</html>
+</body></html>
