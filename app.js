@@ -151,6 +151,7 @@ function check() {
   beep(true);
   el('msg').textContent = hit.w + ' +10 · ' + (MEAN[hit.w] || '');
   save();
+  el('gPts').textContent = S.pts;
   renderBoard();
   var left = LVL.words.filter(function (w) { return !S.found[w.w] });
   if (!left.length) finish(true);
