@@ -294,6 +294,103 @@ function settingsScreen() {
 
 
 
+
+/* ---------- إملاء / سلسلة / بطولة أسبوعية ---------- */
+function arVoice() {
+  try {
+    var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    return vs.filter(function (v) { return /^ar/i.test(v.lang) })[0] || null;
+  } catch (e) { return null }
+}
+function say(txt) {
+  try {
+    var v = arVoice();
+    var u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'ar-SA'; if (v) u.voice = v; u.rate = .85;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    return true;
+  } catch (e) { return false }
+}
+function startDictation() {
+  var ws = pickWords(8), i = 0, pts = 0, ok = 0;
+  var hasVoice = !!arVoice();
+  function step() {
+    if (i >= ws.length) return done();
+    var it = ws[i];
+    show('text');
+    el('scr-text').innerHTML = '<div class="gamebar"><button class="back" id="dcBack">→</button><span class="pill">إملاء</span><span class="pill gold" id="dcPts">' + pts + '</span><span class="pill" id="dcCount">' + (i + 1) + '/' + ws.length + '</span></div>' +
+      '<div class="card"><p class="msg">' + (hasVoice ? 'اسمع الكلمة واكتبها' : 'جهازك مش فيه صوت عربي — بنعرض المعنى بدل الصوت') + '</p>' +
+      '<button class="btn ghost" id="dcPlay">🔊 اسمع تاني</button>' +
+      (hasVoice ? '' : '<p class="msg" style="color:#9ca3af">' + esc(it[1]) + '</p>') +
+      '<input id="dcInput" class="inp" placeholder="اكتب اللي سمعته" style="width:100%;margin:10px 0">' +
+      '<button class="btn" id="dcOk">تأكيد</button><p class="msg" id="dcMsg"></p></div>';
+    el('dcBack').onclick = home;
+    el('dcPlay').onclick = function () { if (hasVoice) say(it[0]); else toast(it[1]) };
+    if (hasVoice) say(it[0]);
+    function submit() {
+      var v = el('dcInput').value; if (!v.trim()) return;
+      if (normAr(v) === normAr(it[0])) { pts += 10; ok++; el('dcMsg').textContent = '✅ صح: ' + it[0]; beep(true) }
+      else { el('dcMsg').textContent = '❌ الصح: ' + it[0]; beep(false) }
+      el('dcPts').textContent = pts;
+      el('dcInput').disabled = true; el('dcOk').textContent = 'التالي ▶';
+      el('dcOk').onclick = function () { i++; step() };
+      el('dcInput').onkeydown = null;
+    }
+    el('dcOk').onclick = submit;
+    el('dcInput').onkeydown = function (e) { if (e.key === 'Enter') submit() };
+  }
+  function done() {
+    S.pts += pts; S.wordsFound = (S.wordsFound || 0) + ok; save();
+    showResult({ won: ok >= 5, found: ok, total: ws.length, stars: ok >= ws.length ? 3 : ok >= 6 ? 2 : ok >= 4 ? 1 : 0, pts: S.pts, secs: 0 }, checkBadges());
+  }
+  step();
+}
+function startChain() {
+  var all = [];
+  Object.keys(WORDBANK).forEach(function (k) { WORDBANK[k].words.forEach(function (x) { all.push(x[0]) }) });
+  var used = {}, cur = GEN.shuffle(all, GEN.rng(Date.now()))[0], pts = 0, count = 0, LIMIT = 8;
+  function lastL(w) { return w.replace(/[ةه]$/, 'ة').slice(-1) }
+  function norm1(w) { return w.replace(/[أإآ]/g, 'ا').replace(/ى$/, 'ي').slice(0, 1) }
+  function step() {
+    if (count >= LIMIT) return finish();
+    show('text');
+    el('scr-text').innerHTML = '<div class="gamebar"><button class="back" id="chBack">→</button><span class="pill">تحدي السلسلة</span><span class="pill gold" id="chPts">' + pts + '</span><span class="pill">' + count + '/' + LIMIT + '</span></div>' +
+      '<div class="card"><p class="msg">اكتب كلمة تبدأ بحرف <b style="font-size:22px">' + esc(norm1(lastL(cur))) + '</b> (آخر حرف في «' + esc(cur) + '»)</p>' +
+      '<input id="chInput" class="inp" placeholder="كلمتك" style="width:100%;margin:10px 0">' +
+      '<button class="btn" id="chOk">تأكيد</button><p class="msg" id="chMsg"></p></div>';
+    el('chBack').onclick = home;
+    function submit() {
+      var v = (el('chInput').value || '').trim();
+      if (!v) return;
+      var good = all.indexOf(v) > -1 && norm1(v) === norm1(lastL(cur)) && !used[v];
+      if (good) { used[v] = 1; cur = v; pts += 10; count++; el('chMsg').textContent = '✅ ' + v + ' +10'; beep(true); setTimeout(step, 500) }
+      else {
+        el('chMsg').textContent = all.indexOf(v) === -1 ? '❌ الكلمة مش في القاموس' : (!good && norm1(v) !== norm1(lastL(cur)) ? '❌ لازم تبدأ بـ«' + norm1(lastL(cur)) + '»' : '❌ استخدمتها قبل كده');
+        beep(false); pts = Math.max(0, pts - 2); el('chPts').textContent = pts;
+      }
+    }
+    el('chOk').onclick = submit;
+    el('chInput').onkeydown = function (e) { if (e.key === 'Enter') submit() };
+  }
+  function finish() {
+    S.pts += pts; save();
+    showResult({ won: count >= 5, found: count, total: LIMIT, stars: count >= 8 ? 3 : count >= 6 ? 2 : count >= 4 ? 1 : 0, pts: S.pts, secs: 0 }, checkBadges());
+  }
+  step();
+}
+function weeklyBoard() {
+  show('text');
+  el('scr-text').innerHTML = '<div class="gamebar"><button class="back" id="wbBack">→</button><span class="pill">بطولة الأسبوع</span></div><div id="wbList"><p class="msg">بيحمّل…</p></div>';
+  el('wbBack').onclick = home;
+  Net.top().then(function (r) {
+    if (!r || !r.ok) { el('wbList').innerHTML = '<div class="card"><p class="msg">مش قادر أجيب الترتيب دلوقتي.</p></div>'; return }
+    var list = r.list || [];
+    el('wbList').innerHTML = '<div class="card"><h3>ترتيب الأسبوع</h3>' +
+      (list.length ? '<ul class="plain">' + list.map(function (x, i) { return '<li><span>' + (i + 1) + '. ' + esc(x.name) + '</span><i>' + x.points + '</i></li>' }).join('') + '</ul>' : '<p class="msg">لسه مفيش نتايج الأسبوع ده — كن أول واحد.</p>') +
+      '</div>';
+  }).catch(function () { el('wbList').innerHTML = '<div class="card"><p class="msg">مفيش نت</p></div>' });
+}
+
 /* ---------- أوضاع إضافية ---------- */
 function strictChallenge() {
   playLevel(S.lvl, { mode: 'strict', mult: 2, helps: false, time: 150 });
@@ -503,6 +600,9 @@ function boot() {
   var bex = el('btnExpert'); if (bex) bex.onclick = expertLevel;
   var bkd = el('btnKids'); if (bkd) bkd.onclick = kidsLevel;
   var bdw = el('btnDailyWord'); if (bdw) bdw.onclick = dailyWord;
+  var bdc = el('btnDictation'); if (bdc) bdc.onclick = startDictation;
+  var bch = el('btnChain'); if (bch) bch.onclick = startChain;
+  var bwb = el('btnWeekly'); if (bwb) bwb.onclick = weeklyBoard;
   var bms = el('btnMissing'); if (bms) bms.onclick = startMissing;
   var rbk = el('back-room'); if (rbk) rbk.onclick = function () { clearInterval(ROOM.poll); home() };
   el('btnFriend').onclick = function () {
