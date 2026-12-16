@@ -95,7 +95,7 @@ function playLevel(n, opts) {
   ['hintBtn', 'revealBtn'].forEach(function (id) { var b = el(id); if (b) b.hidden = (opts.helps === false) });
   document.body.classList.toggle('big', !!opts.big);
   el('gCat').textContent = (WORDBANK[cat] ? WORDBANK[cat].icon + ' ' + WORDBANK[cat].ar : '');
-  el('gLvl').textContent = mode === 'friend' ? 'تحدي صديق' : mode === 'minute' ? 'تحدي الدقيقة' : mode === 'room' ? ('غرفة ' + (ROOM.code || '')) : 'مرحلة ' + (n + 1);
+  el('gLvl').textContent = mode === 'friend' ? 'تحدي صديق' : mode === 'minute' ? 'تحدي الدقيقة' : mode === 'room' ? ('غرفة ' + (ROOM.code || '')) : mode === 'strict' ? 'صارم ×٢' : mode === 'expert' ? '١٥×١٥' : 'مرحلة ' + (n + 1);
   el('gPts').textContent = S.pts;
   el('gHints').textContent = S.hints;
   renderBoard();
