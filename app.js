@@ -92,7 +92,7 @@ function playLevel(n, opts) {
   foundCount = 0;
   show('game');
   el('gCat').textContent = (WORDBANK[cat] ? WORDBANK[cat].icon + ' ' + WORDBANK[cat].ar : '');
-  el('gLvl').textContent = mode === 'friend' ? 'تحدي صديق' : mode === 'minute' ? 'تحدي الدقيقة' : 'مرحلة ' + (n + 1);
+  el('gLvl').textContent = mode === 'friend' ? 'تحدي صديق' : mode === 'minute' ? 'تحدي الدقيقة' : mode === 'room' ? ('غرفة ' + (ROOM.code || '')) : 'مرحلة ' + (n + 1);
   el('gPts').textContent = S.pts;
   el('gHints').textContent = S.hints;
   renderBoard();
