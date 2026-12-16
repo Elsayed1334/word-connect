@@ -397,6 +397,12 @@ function weeklyBoard() {
 }
 
 /* ---------- أوضاع إضافية ---------- */
+function mixedLevel() {
+  var keys = Object.keys(WORDBANK);
+  S.cat = keys[Math.floor(Math.random() * keys.length)];
+  save();
+  playLevel(S.lvl, { mode: 'mixed', time: 180 });
+}
 function strictChallenge() {
   playLevel(S.lvl, { mode: 'strict', mult: 2, helps: false, time: 150 });
 }
@@ -602,6 +608,7 @@ function boot() {
   var rb = el('btnRoom'); if (rb) rb.onclick = roomScreen;
   var brv = el('btnReverse'); if (brv) brv.onclick = startReverse;
   var bst = el('btnStrict'); if (bst) bst.onclick = strictChallenge;
+  var bmx = el('btnMixed'); if (bmx) bmx.onclick = mixedLevel;
   var bex = el('btnExpert'); if (bex) bex.onclick = expertLevel;
   var bkd = el('btnKids'); if (bkd) bkd.onclick = kidsLevel;
   var bdw = el('btnDailyWord'); if (bdw) bdw.onclick = dailyWord;
