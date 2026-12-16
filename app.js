@@ -238,9 +238,9 @@ function showResult(res, gained) {
   el('resNext').onclick = function () { playLevel(S.lvl) };
 }
 /* ---------- تحدي الدقيقة ---------- */
-function minuteChallenge() {
+function minuteChallenge(secs) {
   var cat = S.cat in WORDBANK ? S.cat : 'deen';
-  playLevel(6, { mode: 'minute', time: 60 });
+  playLevel(6, { mode: 'minute', time: secs || 60 });
 }
 /* ---------- تحدي صديق بكود ---------- */
 function friendChallenge(code) {
@@ -289,7 +289,8 @@ function settingsScreen() {
 /* ---------- الإقلاع ---------- */
 function boot() {
   document.body.classList.toggle('big', !!S.big);
-  el('btnMinute').onclick = minuteChallenge;
+  el('btnMinute').onclick = function () { minuteChallenge(60) };
+  var b3 = el('btnMinute3'); if (b3) b3.onclick = function () { minuteChallenge(180) };
   el('btnStats').onclick = statsScreen;
   el('btnBadges').onclick = badgesScreen;
   el('btnSettings').onclick = settingsScreen;

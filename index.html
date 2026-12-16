@@ -8,7 +8,7 @@
 <meta name="description" content="تحدي الحروف: لعبة كلمات عربية — دوّر على الكلمات المخفية في ٥ تصنيفات (دين، حيوانات، مدن، محاسبة، أسماء) مع معاني الكلمات. مجانية بدون إعلانات.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
 <title>تحدي الحروف — دوّر على الكلمات المخفية</title>
@@ -25,6 +25,7 @@
     <div class="catgrid" id="catGrid"></div>
     <div class="quickrow">
       <button class="qbtn" id="btnMinute"><span>⏱️</span>تحدي الدقيقة</button>
+      <button class="qbtn" id="btnMinute3"><span>⏳</span>تحدي ٣ دقايق</button>
       <button class="qbtn" id="btnFriend"><span>🤝</span>تحدي صديق</button>
       <button class="qbtn" id="btnShareCode"><span>🔗</span>اعمل كود</button>
       <button class="qbtn" id="btnStats"><span>📊</span>إحصائياتي</button>
@@ -126,9 +127,9 @@
   <button class="tab" data-v="support">دعم اللعبة</button>
 </nav>
 
-<script src="words.js?v=11"></script>
-<script src="gen.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="words.js?v=12"></script>
+<script src="gen.js?v=12"></script>
+<script src="app.js?v=12"></script>
 <script>
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
   document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});t.classList.add('active');
