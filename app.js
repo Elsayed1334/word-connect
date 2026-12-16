@@ -51,7 +51,7 @@ function toast(m) { var t = el('toast'); if (!t) return; t.textContent = m; t.cl
 
 /* ---------- الصفحات ---------- */
 function show(id) {
-  ['home', 'game', 'stats', 'badges', 'settings', 'result', 'room'].forEach(function (k) { var n = el('scr-' + k); if (n) n.hidden = (k !== id) });
+  ['home', 'game', 'stats', 'badges', 'settings', 'result', 'room', 'text'].forEach(function (k) { var n = el('scr-' + k); if (n) n.hidden = (k !== id) });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function home() {
@@ -289,6 +289,66 @@ function settingsScreen() {
   };
 }
 
+
+/* ---------- أوضاع كتابة: من المعنى / حروف ناقصة ---------- */
+function normAr(t){ return String(t||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'').replace(/\s+/g,' ').trim() }
+function textQuiz(o) {
+  var items = o.items, i = 0, pts = 0, ok = 0, tq = null;
+  function head() {
+    return '<div class="gamebar"><button class="back" id="tqBack">→</button><span class="pill">' + esc(o.title) + '</span><span class="pill gold" id="tqPts">' + pts + '</span><span class="pill" id="tqCount">' + (i + 1) + '/' + items.length + '</span></div>';
+  }
+  function step() {
+    if (i >= items.length) return done();
+    var it = items[i];
+    show('text');
+    el('scr-text').innerHTML = head() +
+      '<div class="card"><div class="q" style="font-size:20px">' + esc(it.prompt) + '</div>' +
+      (it.hint ? '<p class="msg" style="color:#9ca3af">' + esc(it.hint) + '</p>' : '') +
+      '<input id="tqInput" class="inp" autocomplete="off" autocorrect="off" placeholder="اكتب الكلمة" style="width:100%;margin:10px 0">' +
+      '<button class="btn" id="tqOk">تأكيد</button><p class="msg" id="tqMsg"></p></div>';
+    el('tqBack').onclick = function () { home() };
+    var inp = el('tqInput'); try { inp.focus() } catch (e) { }
+    function submit() {
+      var v = inp.value;
+      if (!v.trim()) return;
+      var good = normAr(v) === normAr(it.answer);
+      if (good) { pts += 10; ok++; el('tqMsg').textContent = '✅ صح: ' + it.answer; beep(true) }
+      else { el('tqMsg').textContent = '❌ الصح: ' + it.answer; beep(false) }
+      el('tqPts').textContent = pts;
+      inp.disabled = true; el('tqOk').textContent = 'التالي ▶';
+      el('tqOk').onclick = function () { i++; step() };
+      inp.onkeydown = null;
+    }
+    el('tqOk').onclick = submit;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') submit() };
+  }
+  function done() {
+    S.pts += pts; S.wordsFound = (S.wordsFound || 0) + ok; save();
+    var gained = checkBadges();
+    var res = { won: ok >= Math.ceil(items.length * .6), found: ok, total: items.length, stars: ok >= items.length ? 3 : ok >= items.length * .7 ? 2 : ok >= items.length * .4 ? 1 : 0, pts: S.pts, secs: 0 };
+    showResult(res, gained);
+  }
+  step();
+}
+function pickWords(n) {
+  var cat = S.cat in WORDBANK ? S.cat : 'deen';
+  return GEN.shuffle(WORDBANK[cat].words, GEN.rng(Date.now())).slice(0, n);
+}
+function startReverse() {
+  var ws = pickWords(10);
+  textQuiz({ title: 'اكتب الكلمة من معناها', items: ws.map(function (x) { return { prompt: x[1], answer: x[0], hint: x[0].length + ' حروف' } }) });
+}
+function startMissing() {
+  var ws = pickWords(10);
+  textQuiz({
+    title: 'حروف ناقصة', items: ws.map(function (x) {
+      var w = x[0], out = '';
+      for (var k = 0; k < w.length; k++) out += (k % 2 === 0 ? w[k] : 'ـ');
+      return { prompt: out, answer: w, hint: x[1] };
+    })
+  });
+}
+
 /* ---------- غرفة المجموعة (٣–٨ لاعبين) ---------- */
 var ROOM = { code: '', host: false, poll: null, last: '', started: false };
 function roomScreen() {
@@ -395,6 +455,8 @@ function boot() {
   el('btnBadges').onclick = badgesScreen;
   el('btnSettings').onclick = settingsScreen;
   var rb = el('btnRoom'); if (rb) rb.onclick = roomScreen;
+  var brv = el('btnReverse'); if (brv) brv.onclick = startReverse;
+  var bms = el('btnMissing'); if (bms) bms.onclick = startMissing;
   var rbk = el('back-room'); if (rbk) rbk.onclick = function () { clearInterval(ROOM.poll); home() };
   el('btnFriend').onclick = function () {
     var c = prompt('اكتب كود صاحبك (أو اعمله هو وابعتهولك)');
