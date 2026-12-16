@@ -51,7 +51,7 @@ function toast(m) { var t = el('toast'); if (!t) return; t.textContent = m; t.cl
 
 /* ---------- الصفحات ---------- */
 function show(id) {
-  ['home', 'game', 'stats', 'badges', 'settings', 'result'].forEach(function (k) { var n = el('scr-' + k); if (n) n.hidden = (k !== id) });
+  ['home', 'game', 'stats', 'badges', 'settings', 'result', 'room'].forEach(function (k) { var n = el('scr-' + k); if (n) n.hidden = (k !== id) });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function home() {
@@ -183,6 +183,8 @@ function finish(won) {
     S.lastDay = d;
   }
   save();
+  if (mode === 'room' && ROOM.code) { Net.roomAnswer(ROOM.code, found, 1).catch(function () { }); setTimeout(roomStandings, 1200); }
+  else if (Net.tok()) { Net.score({ mode: mode, cat: S.cat, points: S.pts, found: found, total: LVL.words.length }).catch(function () { }); }
   var gained = checkBadges();
   showResult(res, gained);
 }
@@ -286,6 +288,83 @@ function settingsScreen() {
     save(); home();
   };
 }
+
+/* ---------- غرفة المجموعة (٣–٨ لاعبين) ---------- */
+var ROOM = { code: '', host: false, poll: null, last: '', started: false };
+function roomScreen() {
+  show('room');
+  if (!Net.tok()) { roomRegister(); return }
+  el('roomName').textContent = localStorage.getItem('kalima_name') || 'لاعب';
+  el('roomLobby').innerHTML = '';
+}
+function roomRegister() {
+  var n = prompt('اكتب اسمك في الغرفة (مرة واحدة)');
+  if (!n) return;
+  Net.register(n).then(function (r) {
+    if (r && r.ok) { localStorage.setItem('kalima_name', r.name || n); roomScreen(); }
+    else toast('مش قادر أسجل — جرّب تاني');
+  }).catch(function () { toast('مفيش نت') });
+}
+function roomCreate() {
+  var cat = S.cat in WORDBANK ? S.cat : 'deen';
+  Net.roomCreate({ cat: cat, n: 8, ids: [] }).then(function (r) {
+    if (!r || !r.ok) return toast('مش قادر أعمل غرفة');
+    roomLobby(r.code, true);
+  }).catch(function () { toast('مفيش نت') });
+}
+function roomJoin() {
+  var c = (el('roomCodeInput').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length < 4) return toast('اكتب كود الغرفة صح');
+  Net.roomJoin(c).then(function (r) {
+    if (!r || !r.ok) return toast(r && r.error === 'room_full' ? 'الغرفة كاملة (٨ لاعبين)' : r && r.error === 'room_not_found' ? 'الغرفة مش موجودة' : 'مش قادر أدخل');
+    roomLobby(c, false);
+  }).catch(function () { toast('مفيش نت') });
+}
+function roomLobby(code, isHost) {
+  ROOM.code = code; ROOM.host = isHost; ROOM.started = false; ROOM.last = '';
+  clearInterval(ROOM.poll);
+  el('roomEntry').hidden = true;
+  el('roomLobby').hidden = false;
+  el('roomCode').textContent = code;
+  function render(room) {
+    var mem = Object.keys(room.members || {}).map(function (k) { return room.members[k] });
+    el('roomMembers').innerHTML = mem.map(function (m) {
+      return '<li><span>' + esc(m.name) + '</span><i>' + (m.found || 0) + '</i></li>';
+    }).join('');
+    el('roomCount').textContent = mem.length + '/8';
+    el('roomStartBtn').hidden = !isHost;
+    el('roomWait').hidden = isHost;
+    if (room.started && !ROOM.started) {
+      ROOM.started = true;
+      clearInterval(ROOM.poll);
+      var seed = hash(code);
+      S.cat = room.cat in WORDBANK ? room.cat : 'deen';
+      playLevel(5, { mode: 'room', seed: seed, time: 180 });
+    }
+  }
+  function tick() {
+    Net.roomState(code).then(function (r) {
+      if (!r || !r.ok) return;
+      var sig = JSON.stringify(r.room);
+      if (sig !== ROOM.last) { ROOM.last = sig; render(r.room) }
+    }).catch(function () { });
+  }
+  el('roomStartBtn').onclick = function () { Net.roomStart(code).catch(function () { }) };
+  tick(); ROOM.poll = setInterval(tick, 3000);
+}
+function roomStandings() {
+  if (!ROOM.code) return;
+  Net.roomState(ROOM.code).then(function (r) {
+    if (!r || !r.ok) return;
+    var mem = Object.keys(r.room.members || {}).map(function (k) { return r.room.members[k] });
+    mem.sort(function (a, b) { return (b.found || 0) - (a.found || 0) });
+    el('roomStand').innerHTML = '<div class="card"><h3>ترتيب الغرفة</h3><ul class="plain">' +
+      mem.map(function (m, i) { return '<li><span>' + (i + 1) + '. ' + esc(m.name) + '</span><i>' + (m.found || 0) + ' كلمة</i></li>' }).join('') +
+      '</ul><button class="btn ghost" id="roomAgain">تحديث الترتيب</button></div>';
+    var b = el('roomAgain'); if (b) b.onclick = roomStandings;
+  }).catch(function () { });
+}
+
 /* ---------- الإقلاع ---------- */
 function boot() {
   document.body.classList.toggle('big', !!S.big);
@@ -294,6 +373,10 @@ function boot() {
   el('btnStats').onclick = statsScreen;
   el('btnBadges').onclick = badgesScreen;
   el('btnSettings').onclick = settingsScreen;
+  var rb = el('btnRoom'); if (rb) rb.onclick = roomScreen;
+  var rc = el('btnRoomCreate'); if (rc) rc.onclick = roomCreate;
+  var rj = el('btnRoomJoin'); if (rj) rj.onclick = roomJoin;
+  var rbk = el('back-room'); if (rbk) rbk.onclick = function () { clearInterval(ROOM.poll); home() };
   el('btnFriend').onclick = function () {
     var c = prompt('اكتب كود صاحبك (أو اعمله هو وابعتهولك)');
     if (c) friendChallenge(c);

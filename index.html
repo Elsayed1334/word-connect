@@ -8,7 +8,7 @@
 <meta name="description" content="تحدي الحروف: لعبة كلمات عربية — دوّر على الكلمات المخفية في ٥ تصنيفات (دين، حيوانات، مدن، محاسبة، أسماء) مع معاني الكلمات. مجانية بدون إعلانات.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
 <title>تحدي الحروف — دوّر على الكلمات المخفية</title>
@@ -27,6 +27,7 @@
       <button class="qbtn" id="btnMinute"><span>⏱️</span>تحدي الدقيقة</button>
       <button class="qbtn" id="btnMinute3"><span>⏳</span>تحدي ٣ دقايق</button>
       <button class="qbtn" id="btnFriend"><span>🤝</span>تحدي صديق</button>
+      <button class="qbtn" id="btnRoom"><span>👥</span>غرفة المجموعة</button>
       <button class="qbtn" id="btnShareCode"><span>🔗</span>اعمل كود</button>
       <button class="qbtn" id="btnStats"><span>📊</span>إحصائياتي</button>
       <button class="qbtn" id="btnBadges"><span>🎖️</span>الشارات</button>
@@ -104,6 +105,30 @@
     </div>
   </section>
 
+
+  <!-- غرفة المجموعة -->
+  <section class="scr" id="scr-room" hidden>
+    <div class="gamebar"><button class="back" id="back-room">→</button><span class="pill">غرفة المجموعة</span><span class="pill light" id="roomName"></span></div>
+    <div id="roomEntry">
+      <div class="card">
+        <h3>اعمل غرفة</h3>
+        <p class="msg">٣ لـ٨ لاعبين على نفس الشبكة، والترتيب بيتحدّث لحظيًا.</p>
+        <button class="btn" id="btnRoomCreate">إنشاء غرفة 🎮</button>
+        <div class="joinrow"><input id="roomCodeInput" class="inp" maxlength="6" placeholder="كود الغرفة" dir="ltr"><button class="btn ghost" id="btnRoomJoin">دخول</button></div>
+      </div>
+    </div>
+    <div id="roomLobby" hidden>
+      <div class="card">
+        <div class="codebox" id="roomCode"></div>
+        <p class="msg">لاعبين: <b id="roomCount">1/8</b></p>
+        <ul class="plain" id="roomMembers"></ul>
+        <button class="btn" id="roomStartBtn">ابدأ اللعب ▶</button>
+        <p class="msg" id="roomWait">مستنيين صاحب الغرفة يبدأ…</p>
+      </div>
+      <div id="roomStand"></div>
+    </div>
+  </section>
+
   <!-- الدعم -->
   <section class="scr" id="scr-support" hidden>
     <div class="card">
@@ -127,9 +152,10 @@
   <button class="tab" data-v="support">دعم اللعبة</button>
 </nav>
 
-<script src="words.js?v=13"></script>
-<script src="gen.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="words.js?v=14"></script>
+<script src="net2.js?v=1"></script>
+<script src="gen.js?v=14"></script>
+<script src="app.js?v=14"></script>
 <script>
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
   document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});t.classList.add('active');
