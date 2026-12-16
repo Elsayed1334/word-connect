@@ -348,26 +348,31 @@ function startDictation() {
 function startChain() {
   var all = [];
   Object.keys(WORDBANK).forEach(function (k) { WORDBANK[k].words.forEach(function (x) { all.push(x[0]) }) });
-  var used = {}, cur = GEN.shuffle(all, GEN.rng(Date.now()))[0], pts = 0, count = 0, LIMIT = 8;
-  function lastL(w) { return w.replace(/[ةه]$/, 'ة').slice(-1) }
-  function norm1(w) { return w.replace(/[أإآ]/g, 'ا').replace(/ى$/, 'ي').slice(0, 1) }
+  function firstL(w) { return w.slice(0, 1).replace(/[أإآا]/, 'ا').replace(/[ةه]/, 'ه').replace(/[ىي]/, 'ي') }
+  function lastL(w) { return firstL(w.slice(-1)) }
+  function hasStart(c) { return all.some(function (w) { return firstL(w) === c }) }
+  var pool = GEN.shuffle(all, GEN.rng(Date.now())).filter(function (w) { return hasStart(lastL(w)) });
+  if (!pool.length) { toast('مش قادر أبدأ السلسلة'); return }
+  var cur = pool[0], used = {}, pts = 0, count = 0, LIMIT = 8;
   function step() {
     if (count >= LIMIT) return finish();
+    var need = lastL(cur);
+    if (!hasStart(need)) return finish();
     show('text');
     el('scr-text').innerHTML = '<div class="gamebar"><button class="back" id="chBack">→</button><span class="pill">تحدي السلسلة</span><span class="pill gold" id="chPts">' + pts + '</span><span class="pill">' + count + '/' + LIMIT + '</span></div>' +
-      '<div class="card"><p class="msg">اكتب كلمة تبدأ بحرف <b style="font-size:22px">' + esc(norm1(lastL(cur))) + '</b> (آخر حرف في «' + esc(cur) + '»)</p>' +
+      '<div class="card"><p class="msg">اكتب كلمة تبدأ بحرف <b style="font-size:22px">' + esc(need) + '</b><br><small style="opacity:.7">آخر حرف في «' + esc(cur) + '»</small></p>' +
       '<input id="chInput" class="inp" placeholder="كلمتك" style="width:100%;margin:10px 0">' +
       '<button class="btn" id="chOk">تأكيد</button><p class="msg" id="chMsg"></p></div>';
     el('chBack').onclick = home;
     function submit() {
       var v = (el('chInput').value || '').trim();
       if (!v) return;
-      var good = all.indexOf(v) > -1 && norm1(v) === norm1(lastL(cur)) && !used[v];
-      if (good) { used[v] = 1; cur = v; pts += 10; count++; el('chMsg').textContent = '✅ ' + v + ' +10'; beep(true); setTimeout(step, 500) }
-      else {
-        el('chMsg').textContent = all.indexOf(v) === -1 ? '❌ الكلمة مش في القاموس' : (!good && norm1(v) !== norm1(lastL(cur)) ? '❌ لازم تبدأ بـ«' + norm1(lastL(cur)) + '»' : '❌ استخدمتها قبل كده');
-        beep(false); pts = Math.max(0, pts - 2); el('chPts').textContent = pts;
-      }
+      if (all.indexOf(v) === -1) { el('chMsg').textContent = '❌ الكلمة مش في قاموس اللعبة'; beep(false); return }
+      if (firstL(v) !== need) { el('chMsg').textContent = '❌ لازم تبدأ بـ«' + need + '»'; beep(false); return }
+      if (used[v]) { el('chMsg').textContent = '❌ استخدمت الكلمة دي قبل كده'; beep(false); return }
+      used[v] = 1; cur = v; pts += 10; count++; beep(true);
+      el('chMsg').textContent = '✅ ' + v + ' +10';
+      setTimeout(step, 450);
     }
     el('chOk').onclick = submit;
     el('chInput').onkeydown = function (e) { if (e.key === 'Enter') submit() };
