@@ -72,10 +72,10 @@ function startCat(cat) {
   playLevel(S.lvl);
 }
 /* ---------- اللعب ---------- */
-var LVL = null, sel = [], selCells = [], TIMER = null, tleft = 0, totalTime = 0, mode = 'normal', foundCount = 0;
-function buildFor(cat, n, seedOverride) {
+var LVL = null, sel = [], selCells = [], TIMER = null, tleft = 0, totalTime = 0, mode = 'normal', foundCount = 0, MULT = 1;
+function buildFor(cat, n, seedOverride, sizeOverride) {
   var src = WORDBANK[cat] || WORDBANK.deen;
-  var size = Math.min(14, 6 + Math.floor((n) / 2));
+  var size = sizeOverride || Math.min(14, 6 + Math.floor((n) / 2));
   var count = Math.min(12, 4 + Math.floor((n) / 2));
   var pool = GEN.shuffle(src.words.map(function (x) { return x[0] }), GEN.rng((seedOverride || 0) + n * 977 + src.words.length * 31)).slice(0, count);
   return GEN.makeLevel(pool, size, (seedOverride || 0) + n * 977 + src.words.length * 31);
@@ -84,13 +84,16 @@ function playLevel(n, opts) {
   opts = opts || {};
   mode = opts.mode || 'normal';
   var cat = S.cat in WORDBANK ? S.cat : 'deen';
-  LVL = buildFor(cat, n, opts.seed || 0);
+  LVL = buildFor(cat, n, opts.seed || 0, opts.size || 0);
   if (!LVL.words.length) { toast('مش قادر أولّد مرحلة — جرّب تصنيف تاني'); return }
   S.found = {};
   totalTime = opts.time || (40 + LVL.size * 12);
   tleft = totalTime;
   foundCount = 0;
+  MULT = (opts.mult || 1);
   show('game');
+  ['hintBtn', 'revealBtn'].forEach(function (id) { var b = el(id); if (b) b.hidden = (opts.helps === false) });
+  document.body.classList.toggle('big', !!opts.big);
   el('gCat').textContent = (WORDBANK[cat] ? WORDBANK[cat].icon + ' ' + WORDBANK[cat].ar : '');
   el('gLvl').textContent = mode === 'friend' ? 'تحدي صديق' : mode === 'minute' ? 'تحدي الدقيقة' : mode === 'room' ? ('غرفة ' + (ROOM.code || '')) : 'مرحلة ' + (n + 1);
   el('gPts').textContent = S.pts;
@@ -147,9 +150,9 @@ function check() {
   var word = sel.join(''), rev = sel.slice().reverse().join('');
   var hit = LVL.words.filter(function (w) { return !S.found[w.w] && (w.w === word || w.w === rev) })[0];
   if (!hit) return;
-  S.found[hit.w] = 1; S.pts += 10; S.wordsFound = (S.wordsFound || 0) + 1; foundCount++;
+  S.found[hit.w] = 1; S.pts += 10 * MULT; S.wordsFound = (S.wordsFound || 0) + 1; foundCount++;
   beep(true);
-  el('msg').textContent = hit.w + ' +10 · ' + (MEAN[hit.w] || '');
+  el('msg').textContent = hit.w + ' +' + (10 * MULT) + ' · ' + (MEAN[hit.w] || '');
   save();
   el('gPts').textContent = S.pts;
   renderBoard();
@@ -289,6 +292,46 @@ function settingsScreen() {
   };
 }
 
+
+
+/* ---------- أوضاع إضافية ---------- */
+function strictChallenge() {
+  playLevel(S.lvl, { mode: 'strict', mult: 2, helps: false, time: 150 });
+}
+function expertLevel() {
+  playLevel(9, { mode: 'expert', size: 15, time: 300 });
+}
+function kidsLevel() {
+  var cat = S.cat in WORDBANK ? S.cat : 'animals';
+  var easy = WORDBANK[cat].words.filter(function (x) { return x[0].length <= 5 });
+  var pool = GEN.shuffle(easy.length >= 5 ? easy : WORDBANK[cat].words, GEN.rng(Date.now())).slice(0, 5).map(function (x) { return x[0] });
+  LVL = GEN.makeLevel(pool, 7, Date.now());
+  mode = 'kids'; MULT = 1; S.found = {};
+  show('game');
+  ['hintBtn', 'revealBtn'].forEach(function (id) { var b = el(id); if (b) b.hidden = false });
+  document.body.classList.add('big');
+  el('gCat').textContent = '🧒 وضع الأطفال';
+  el('gLvl').textContent = 'كلمات سهلة';
+  el('gPts').textContent = S.pts;
+  el('gHints').textContent = S.hints;
+  renderBoard();
+  tleft = 240; totalTime = 240; startTimer();
+}
+function dailyWord() {
+  var all = [];
+  Object.keys(WORDBANK).forEach(function (k) { WORDBANK[k].words.forEach(function (x) { all.push({ w: x[0], m: x[1], cat: k }) }) });
+  var d = new Date();
+  var idx = Math.floor(hash(d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()) % all.length);
+  var pick = all[idx];
+  show('text');
+  el('scr-text').innerHTML = '<div class="gamebar"><button class="back" id="dwBack">→</button><span class="pill">كلمة اليوم</span></div>' +
+    '<div class="card"><h3 style="font-size:26px;text-align:center">' + esc(pick.w) + '</h3>' +
+    '<p class="msg">' + esc(pick.m) + '</p>' +
+    '<p class="msg" style="color:#9ca3af">' + WORDBANK[pick.cat].icon + ' ' + WORDBANK[pick.cat].ar + ' · ' + d.getDate() + '/' + (d.getMonth() + 1) + '</p>' +
+    '<button class="btn" id="dwPlay">العب ١٠ كلمات من نفس التصنيف</button></div>';
+  el('dwBack').onclick = home;
+  el('dwPlay').onclick = function () { S.cat = pick.cat; save(); playLevel(S.lvl); };
+}
 
 /* ---------- أوضاع كتابة: من المعنى / حروف ناقصة ---------- */
 function normAr(t){ return String(t||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'').replace(/\s+/g,' ').trim() }
@@ -456,6 +499,10 @@ function boot() {
   el('btnSettings').onclick = settingsScreen;
   var rb = el('btnRoom'); if (rb) rb.onclick = roomScreen;
   var brv = el('btnReverse'); if (brv) brv.onclick = startReverse;
+  var bst = el('btnStrict'); if (bst) bst.onclick = strictChallenge;
+  var bex = el('btnExpert'); if (bex) bex.onclick = expertLevel;
+  var bkd = el('btnKids'); if (bkd) bkd.onclick = kidsLevel;
+  var bdw = el('btnDailyWord'); if (bdw) bdw.onclick = dailyWord;
   var bms = el('btnMissing'); if (bms) bms.onclick = startMissing;
   var rbk = el('back-room'); if (rbk) rbk.onclick = function () { clearInterval(ROOM.poll); home() };
   el('btnFriend').onclick = function () {
