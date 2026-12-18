@@ -121,3 +121,12 @@ body.big .wchip{font-size:16px}
 .joinrow{display:flex;gap:8px;align-items:center;margin-top:8px}
 .joinrow .btn{margin:0;flex:0 0 auto}
 .inp{flex:1;min-width:0;background:#ffffff10;border:1px solid #ffffff26;border-radius:12px;padding:12px 14px;color:#fff;font:inherit;font-size:16px}
+
+/* ================= THEME v2 — سلامة العرض واللمس (طبقة آمنة) ================= */
+html{overflow-x:clip}
+body{overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:640px){
+  button,[role="button"],.btn,.chip,.tab,.more{min-height:44px}
+}
